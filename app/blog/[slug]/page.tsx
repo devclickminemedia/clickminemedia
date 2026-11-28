@@ -23,6 +23,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const p = posts.find((x) => x.slug === params.slug);
   if (!p) return {};
   const url = `${SITE}/blog/${p.slug}`;
+  const imageUrl = p.image.startsWith('http') ? p.image : `${SITE}${p.image}`;
   return {
     title: `${p.seoTitle} | Click Mine Media`,
     description: p.description,
@@ -32,7 +33,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
       title: p.seoTitle,
       description: p.description,
       url,
-      images: [{ url: `${SITE}${p.image}`, alt: p.imageAlt }],
+      images: [{ url: imageUrl, alt: p.imageAlt }],
       publishedTime: p.published,
       modifiedTime: p.updated ?? p.published,
     },
@@ -90,6 +91,7 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
   const p = posts.find((x) => x.slug === params.slug);
   if (!p) notFound();
   const url = `${SITE}/blog/${p.slug}`;
+  const imageUrl = p.image.startsWith('http') ? p.image : `${SITE}${p.image}`;
   const toc = p.body.filter((b): b is Extract<Block, { type: 'h2' }> => b.type === 'h2');
   const service = services.find((s) => s.id === p.relatedService);
 
@@ -99,7 +101,7 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
       '@type': 'BlogPosting',
       headline: p.title,
       description: p.description,
-      image: `${SITE}${p.image}`,
+      image: imageUrl,
       datePublished: p.published,
       dateModified: p.updated ?? p.published,
       author: { '@type': 'Organization', name: p.author, url: SITE },

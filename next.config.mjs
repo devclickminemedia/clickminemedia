@@ -1,4 +1,5 @@
 /** @type {import('next').NextConfig} */
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -28,7 +29,8 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
 ];
 
-const nextConfig = {
+const makeConfig = (phase) => ({
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next',
   reactStrictMode: true,
   poweredByHeader: false,
   images: { unoptimized: true },
@@ -38,6 +40,6 @@ const nextConfig = {
       { source: '/api/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     ];
   },
-};
+});
 
-export default nextConfig;
+export default makeConfig;
