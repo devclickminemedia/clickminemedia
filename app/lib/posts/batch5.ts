@@ -307,8 +307,8 @@ export const batch5: Post[] = [
     category: 'Reputation',
     author: 'Click Mine Media',
     published: '2026-11-26',
-    image: 'https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTEyL2ZsNTE4NTMxMDI4NDItaW1hZ2UuanBn.jpg',
-    imageAlt: 'Customer leaving a review for a business online',
+    image: 'https://images.pexels.com/photos/5053851/pexels-photo-5053851.jpeg?auto=compress&cs=tinysrgb&w=1200',
+    imageAlt: 'Customer browsing on a smartphone at a cafe table',
     readMinutes: 7,
     relatedService: 'branding',
     body: [

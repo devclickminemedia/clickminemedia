@@ -37,10 +37,10 @@ export type ShowcaseService = {
 };
 
 export const SERVICE_SHOWCASE: ShowcaseService[] = [
-  { id: 'performance', title: 'Performance Marketing', tagline: 'Meta & Google Ads, audience targeting, landing pages', image: '/services/performance.jpg', imageAlt: 'Meta Ads Manager dashboard showing campaign results' },
-  { id: 'branding', title: 'Branding & Creative', tagline: 'Visual identity, design systems, campaign creatives', image: '/services/branding.jpg', imageAlt: 'Festive and brand creatives designed for social media' },
-  { id: 'web', title: 'Websites & UX', tagline: 'Fast, mobile-first sites built to convert', image: '/services/web.jpg', imageAlt: 'Responsive business website shown on a laptop' },
-  { id: 'seo', title: 'Search Engine Optimization', tagline: 'Technical audits, high-intent content, on-page SEO', image: '/services/seo.jpg', imageAlt: 'Search results and ranking growth on a laptop' },
-  { id: 'video', title: 'Video & Short-Form', tagline: 'Hooks, scripts and platform-native formats', image: '/services/video.jpg', imageAlt: 'Video editing timeline for short-form content' },
-  { id: 'strategy', title: 'Digital Growth Strategy', tagline: 'Funnels, benchmarking, attribution, roadmaps', image: '/services/strategy.jpg', imageAlt: 'Social media content calendar and performance dashboard' },
+  { id: 'performance', title: 'Performance Marketing', tagline: 'Meta & Google Ads, audience targeting, landing pages', image: '/services/performance.jpg', imageAlt: 'Laptop showing marketing charts next to a tablet' },
+  { id: 'branding', title: 'Branding & Creative', tagline: 'Visual identity, design systems, campaign creatives', image: '/services/branding.jpg', imageAlt: 'Fanned-out colour swatch guides used for brand design' },
+  { id: 'web', title: 'Websites & UX', tagline: 'Fast, mobile-first sites built to convert', image: '/services/web.jpg', imageAlt: 'Website layouts on two desktop monitors at a designer’s desk' },
+  { id: 'seo', title: 'Search Engine Optimization', tagline: 'Technical audits, high-intent content, on-page SEO', image: '/services/seo.jpg', imageAlt: 'Person using Google search on a laptop' },
+  { id: 'video', title: 'Video & Short-Form', tagline: 'Hooks, scripts and platform-native formats', image: '/services/video.jpg', imageAlt: 'Content creator recording a video with a phone on a gimbal' },
+  { id: 'strategy', title: 'Digital Growth Strategy', tagline: 'Funnels, benchmarking, attribution, roadmaps', image: '/services/strategy.jpg', imageAlt: 'Team planning marketing ideas with sticky notes on a board' },
 ];
