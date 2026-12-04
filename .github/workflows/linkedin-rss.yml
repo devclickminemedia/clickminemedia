@@ -1,0 +1,39 @@
+name: Auto-post RSS to LinkedIn
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  post-to-linkedin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Post new RSS items to LinkedIn
+        env:
+          RSS_URL: https://clickminemedia.com/rss.xml
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_AUTHOR_URN: ${{ secrets.LINKEDIN_AUTHOR_URN }}
+          MAX_POSTS_PER_RUN: '1'
+        run: node scripts/post-to-linkedin.mjs
+
+      - name: Commit posted state
+        run: |
+          if [ -n "$(git status --porcelain .linkedin-posted.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add .linkedin-posted.json
+            git commit -m "chore: update posted LinkedIn RSS items"
+            git push
+          fi
