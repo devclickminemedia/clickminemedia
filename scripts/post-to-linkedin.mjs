@@ -81,7 +81,7 @@ async function postToLinkedIn(item) {
       Authorization: `Bearer ${ACCESS_TOKEN}`,
       'Content-Type': 'application/json',
       'X-Restli-Protocol-Version': '2.0.0',
-      'LinkedIn-Version': '202411',
+      'LinkedIn-Version': '202601',
     },
     body: JSON.stringify(payload),
   });
