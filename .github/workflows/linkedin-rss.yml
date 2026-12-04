@@ -2,7 +2,7 @@ name: Auto-post RSS to LinkedIn
 
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: '30 3 * * *'
   workflow_dispatch:
 
 permissions:
