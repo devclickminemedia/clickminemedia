@@ -4,6 +4,7 @@ import './globals.css';
 import MobileContactBar from './components/MobileContactBar';
 import CookieBanner from './components/CookieBanner';
 import MobileLeadPopup from './components/MobileLeadPopup';
+import MarketingOnly from './components/MarketingOnly';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://clickminemedia.com'),
@@ -64,9 +65,11 @@ export default function RootLayout({
       <body className="overflow-x-clip bg-[#f7f4ee] text-slate-900 font-sans antialiased selection:bg-[#FF4B43] selection:text-white">
         {/* bottom padding on phones so the sticky bar never covers content */}
         <div className="pb-[76px] md:pb-0">{children}</div>
-        <MobileContactBar />
-        <CookieBanner />
-        <MobileLeadPopup />
+        <MarketingOnly>
+          <MobileContactBar />
+          <CookieBanner />
+          <MobileLeadPopup />
+        </MarketingOnly>
         <Script
           src="https://assets.calendly.com/assets/external/widget.js"
           strategy="lazyOnload"

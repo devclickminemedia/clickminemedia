@@ -38,3 +38,6 @@ next-env.d.ts
 
 # Playwright MCP screenshots/logs
 .playwright-mcp/
+
+# Local flyer-portal storage (dev only)
+/.data/
