@@ -8,6 +8,7 @@ import Image from 'next/image';
 import { ArrowUpRight, Plus, X, Menu } from 'lucide-react';
 import { serviceHref } from '../../lib/services';
 import { NAV_ITEMS, SERVICES, CALENDLY_URL, openCalendly } from './data';
+import OfferButton from './OfferButton';
 
 function Logo() {
   return (
@@ -147,6 +148,7 @@ export default function Header() {
             )
           )}
         </nav>
+        <OfferButton onOpen={() => setMegaOpen(false)} />
         <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" onClick={openCalendly} className="rd-btn rd-btn-lime rd-nav-cta">
           Let&apos;s Talk <ArrowUpRight aria-hidden />
         </a>

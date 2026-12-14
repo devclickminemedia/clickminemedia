@@ -377,3 +377,40 @@ html:not(.reveal-ready) .rv-step::after { transform: scaleX(1); }
 @media (prefers-reduced-motion: reduce) {
   .reveal-ready [data-reveal], .reveal-ready [data-reveal-stagger] > * { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
+
+/* ---------- limited-time offer (nav button + card) ---------- */
+.rd-offer-btn { position: relative; display: inline-flex; align-items: center; gap: 7px; margin-left: auto; padding: 9px 15px 9px 13px; border-radius: 999px;
+  font: 600 13px/1 var(--fb); letter-spacing: .02em; color: var(--acc2); background: #fff;
+  border: 1px solid transparent; background-image: linear-gradient(#fff, #fff), var(--grad); background-origin: border-box; background-clip: padding-box, border-box;
+  box-shadow: 0 6px 22px -10px rgba(229,0,105,.55); transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.rd-offer-btn svg { width: 15px; height: 15px; }
+.rd-offer-btn i { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--coral); border: 2px solid var(--bg); }
+.rd-offer-btn i::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; background: var(--coral); animation: rd-offer-ping 1.8s var(--ease) infinite; }
+.rd-offer-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 30px -10px rgba(229,0,105,.7); }
+@keyframes rd-offer-ping { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
+.rd-offer-btn ~ .rd-burger { margin-left: -20px; }
+@media (min-width: 900px) { .rd-offer-btn { margin-left: 0; margin-right: -16px; } }
+
+.rd-offer-backdrop { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 20px; background: rgba(17,24,39,.55);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: rd-offer-fade .3s var(--ease); }
+.rd-offer-card { position: relative; width: 100%; max-width: 460px; max-height: calc(100dvh - 40px); overflow-y: auto; border-radius: 24px; background: var(--card);
+  box-shadow: 0 40px 100px -30px rgba(17,24,39,.6); animation: rd-offer-rise .45s var(--ease); }
+.rd-offer-close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.18); }
+.rd-offer-close svg { width: 18px; height: 18px; }
+.rd-offer-head { padding: 28px 28px 24px; color: #fff; background: var(--grad); }
+.rd-offer-tag { display: inline-block; padding: 6px 11px; border-radius: 999px; font: 600 11px/1 var(--fb); letter-spacing: .08em; text-transform: uppercase; background: rgba(255,255,255,.2); }
+.rd-offer-head h2 { margin: 16px 0 14px; font: 600 clamp(22px, 5vw, 26px)/1.15 var(--fd); letter-spacing: -.01em; }
+.rd-offer-price strong { display: block; font: 700 clamp(34px, 9vw, 42px)/1 var(--fd); letter-spacing: -.02em; }
+.rd-offer-price span { display: block; margin-top: 6px; font-size: 13px; opacity: .85; }
+.rd-offer-body { padding: 24px 28px 26px; }
+.rd-offer-free { font: 600 12px/1 var(--fb); letter-spacing: .14em; text-transform: uppercase; color: var(--acc2); }
+.rd-offer-body ul { margin: 14px 0 22px; display: grid; gap: 12px; }
+.rd-offer-body li { display: flex; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.rd-offer-body li b { color: var(--ink); font-weight: 600; }
+.rd-offer-body li em { font-style: normal; color: var(--hi); font-weight: 600; }
+.rd-offer-body li svg { flex-shrink: 0; width: 18px; height: 18px; margin-top: 2px; padding: 3px; border-radius: 50%; color: #fff; background: var(--acc); }
+.rd-offer-cta { width: 100%; justify-content: center; padding: 17px; font-size: 14px; }
+.rd-offer-fine { margin-top: 12px; text-align: center; font-size: 12px; color: var(--muted); }
+@keyframes rd-offer-fade { from { opacity: 0; } }
+@keyframes rd-offer-rise { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .rd-offer-btn i::after, .rd-offer-backdrop, .rd-offer-card { animation: none; } }
