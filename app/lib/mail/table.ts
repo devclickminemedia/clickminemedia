@@ -107,7 +107,7 @@ const local: Driver = {
     let items = Object.values(await readAll()).filter(
       (i) =>
         i.pk === pk &&
-        (opts.after !== undefined ? i.sk > opts.after : !opts.skPrefix || i.sk.startsWith(opts.skPrefix)),
+        (opts.after ? i.sk > opts.after : !opts.skPrefix || i.sk.startsWith(opts.skPrefix)),
     );
     items.sort((a, b) => (a.sk < b.sk ? -1 : a.sk > b.sk ? 1 : 0));
     if (opts.reverse) items.reverse();
@@ -220,13 +220,13 @@ const dynamo: Driver = {
   async query(pk, opts = {}) {
     const out: Item[] = [];
     let start: Record<string, unknown> | undefined;
-    const range = opts.after !== undefined ? ' AND sk > :r' : opts.skPrefix ? ' AND begins_with(sk, :r)' : '';
+    const range = opts.after ? ' AND sk > :r' : opts.skPrefix ? ' AND begins_with(sk, :r)' : '';
     do {
       const r = await ddb().send(
         new QueryCommand({
           TableName: tableName(),
           KeyConditionExpression: `pk = :pk${range}`,
-          ExpressionAttributeValues: range ? { ':pk': pk, ':r': opts.after ?? opts.skPrefix } : { ':pk': pk },
+          ExpressionAttributeValues: range ? { ':pk': pk, ':r': opts.after || opts.skPrefix } : { ':pk': pk },
           ScanIndexForward: !opts.reverse,
           Limit: opts.limit ? opts.limit - out.length : undefined,
           ExclusiveStartKey: start,
