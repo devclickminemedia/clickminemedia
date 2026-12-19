@@ -43,3 +43,11 @@ export function buildCampaignContent(body: string, name: string, email: string) 
       `<p style="margin:24px 0 0;padding-top:12px;border-top:1px solid #e5e7eb;font:12px Arial,sans-serif;color:#6b7280">${esc(footer)}<br><a href="${unsub}" style="color:#6b7280">Unsubscribe</a></p>`,
   };
 }
+
+// Bulk campaigns go out as plain text only: the body, then the address and an unsubscribe link.
+export function buildCampaignText(body: string, name: string, email: string) {
+  const text = personalize(body, name);
+  const unsub = unsubscribeUrl(email);
+  const footer = process.env.MAIL_FOOTER || 'Click Mine Media';
+  return { oneClick: oneClickUnsubscribeUrl(email), text: `${text.trim()}\n\n--\n${footer}\nUnsubscribe: ${unsub}` };
+}

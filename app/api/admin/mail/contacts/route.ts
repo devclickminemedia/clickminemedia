@@ -1,42 +1,46 @@
 import { NextResponse } from 'next/server';
 import { jsonError, requireAdmin } from '@/app/lib/portal/http';
-import { deleteContact, listContacts, setContactStatus, upsertContact, type ContactStatus } from '@/app/lib/mail/store';
+import { contactSummary, deleteContact, importContacts, listContactsPage, setContactStatus, type ContactStatus } from '@/app/lib/mail/store';
 
-export async function GET() {
+export const maxDuration = 60;
+
+export async function GET(req: Request) {
   const denied = await requireAdmin();
   if (denied) return denied;
-  return NextResponse.json({ ok: true, contacts: await listContacts() });
+  const u = new URL(req.url);
+  const page = await listContactsPage({
+    after: u.searchParams.get('after') ?? undefined,
+    limit: Math.min(200, Math.max(1, Number(u.searchParams.get('limit')) || 100)),
+    list: u.searchParams.get('list') ?? undefined,
+    status: u.searchParams.get('status') ?? undefined,
+    q: u.searchParams.get('q') ?? undefined,
+  });
+  const summary = u.searchParams.get('summary') === '1' ? await contactSummary() : undefined;
+  return NextResponse.json({ ok: true, ...page, summary });
 }
 
-// Add one contact, or paste many: one per line as "email, name" (a CSV export works too).
+// Add one contact, or many: "rows" (from a CSV file, sent in chunks) or "bulk" (pasted lines "email, name").
 export async function POST(req: Request) {
   const denied = await requireAdmin();
   if (denied) return denied;
   const body = await req.json().catch(() => ({}));
   const lists = String(body.list ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 
-  const rows: { email: string; name?: string }[] = body.bulk
-    ? String(body.bulk).split(/\r?\n/).map((line) => {
-        const [email, ...name] = line.split(/[,;\t]/);
-        return { email: (email ?? '').trim(), name: name.join(' ').trim() };
-      }).filter((r) => r.email && !/^e-?mail$/i.test(r.email))
-    : [{ email: String(body.email ?? ''), name: String(body.name ?? '') }];
+  const rows: { email: string; name?: string }[] = Array.isArray(body.rows)
+    ? body.rows.map((r: { email?: unknown; name?: unknown }) => ({ email: String(r?.email ?? ''), name: String(r?.name ?? '') }))
+    : body.bulk
+      ? String(body.bulk).split(/\r?\n/).map((line) => {
+          const [email, ...name] = line.split(/[,;\t]/);
+          return { email: (email ?? '').trim(), name: name.join(' ').trim() };
+        }).filter((r) => r.email && !/^e-?mail$/i.test(r.email))
+      : [{ email: String(body.email ?? ''), name: String(body.name ?? '') }];
 
   if (rows.length === 0) return jsonError('Nothing to add');
-  if (rows.length > 5000) return jsonError('Add up to 5,000 contacts at a time');
+  if (rows.length > 2000) return jsonError('Send up to 2,000 contacts per request (the CSV upload does this for you)');
 
-  let added = 0, updated = 0;
-  const invalid: string[] = [];
-  for (const r of rows) {
-    try {
-      const { created } = await upsertContact({ ...r, lists });
-      created ? added++ : updated++;
-    } catch {
-      invalid.push(r.email);
-    }
-  }
-  if (!body.bulk && invalid.length) return jsonError('Enter a valid email address');
-  return NextResponse.json({ ok: true, added, updated, invalid: invalid.slice(0, 20) });
+  const r = await importContacts(rows, lists);
+  if (!body.bulk && !body.rows && r.invalidCount) return jsonError('Enter a valid email address');
+  return NextResponse.json({ ok: true, ...r });
 }
 
 export async function PATCH(req: Request) {

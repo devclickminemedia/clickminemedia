@@ -1,12 +1,14 @@
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 import { newId } from './store';
 import { mailMode } from './table';
+import { senderAddress, type Sender } from './senders';
 
 export interface OutgoingEmail {
   to: string;
   subject: string;
   text: string;
-  html: string;
+  html?: string; // leave out to send plain text only
+  from?: Sender; // defaults to MAIL_FROM
   inReplyTo?: string;
   unsubscribeUrl?: string; // adds List-Unsubscribe headers (needed for bulk mail)
   tag?: string;
@@ -18,7 +20,10 @@ export function fromAddress() {
   return addr;
 }
 
-const fromHeader = () => `"${(process.env.MAIL_FROM_NAME || 'Click Mine Media').replace(/"/g, '')}" <${fromAddress()}>`;
+const fromHeader = (s?: Sender) =>
+  s
+    ? `"${s.name.replace(/["\r\n]/g, '')}" <${senderAddress(s)}>`
+    : `"${(process.env.MAIL_FROM_NAME || 'Click Mine Media').replace(/"/g, '')}" <${fromAddress()}>`;
 
 let ses: SESv2Client | null = null;
 function client() {
@@ -51,15 +56,18 @@ export async function sendEmail(mail: OutgoingEmail): Promise<string> {
 
   const res = await client().send(
     new SendEmailCommand({
-      FromEmailAddress: fromHeader(),
+      FromEmailAddress: fromHeader(mail.from),
       Destination: { ToAddresses: [mail.to] },
-      ReplyToAddresses: [fromAddress()],
+      ReplyToAddresses: [mail.from ? senderAddress(mail.from) : fromAddress()],
       ConfigurationSetName: process.env.MAIL_SES_CONFIG_SET || undefined,
       EmailTags: mail.tag ? [{ Name: 'campaign', Value: mail.tag }] : undefined,
       Content: {
         Simple: {
           Subject: { Data: mail.subject, Charset: 'UTF-8' },
-          Body: { Text: { Data: mail.text, Charset: 'UTF-8' }, Html: { Data: mail.html, Charset: 'UTF-8' } },
+          Body: {
+            Text: { Data: mail.text, Charset: 'UTF-8' },
+            ...(mail.html ? { Html: { Data: mail.html, Charset: 'UTF-8' } } : {}),
+          },
           Headers: headers.length ? headers : undefined,
         },
       },

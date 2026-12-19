@@ -42,6 +42,7 @@ export async function POST(req: Request) {
 
   if (body.Type === 'Notification') {
     const event = JSON.parse(String(body.Message ?? '{}'));
+    if (event.eventType === 'Send') return NextResponse.json({ ok: true }); // already recorded as "sent" when the mail left
     const status = EVENT_TO_STATUS[event.eventType];
     const sesId = event.mail?.messageId as string | undefined;
     if (status && sesId) {

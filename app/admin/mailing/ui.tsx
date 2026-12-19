@@ -32,6 +32,9 @@ const BADGE: Record<string, string> = {
   failed: 'bg-red-50 text-red-700',
   received: 'bg-slate-100 text-slate-700',
   active: 'bg-emerald-50 text-emerald-700',
+  paused: 'bg-amber-50 text-amber-800',
+  draft: 'bg-slate-100 text-slate-600',
+  done: 'bg-sky-50 text-sky-700',
   unsubscribed: 'bg-slate-100 text-slate-500',
 };
 

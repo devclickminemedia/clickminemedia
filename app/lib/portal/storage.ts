@@ -7,6 +7,7 @@ import {
   DeleteObjectCommand,
   NoSuchKey,
 } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 // One storage interface, two drivers:
 //   PORTAL_STORAGE=local (default in dev)  -> files under .data/portal on this machine
@@ -137,4 +138,19 @@ export async function getJSON<T>(key: string, fallback: T): Promise<T> {
 
 export async function putJSON(key: string, value: unknown) {
   await putObject(key, Buffer.from(JSON.stringify(value, null, 2)), 'application/json');
+}
+
+export function usingS3() {
+  return (process.env.PORTAL_STORAGE || (process.env.NODE_ENV === 'production' ? 's3' : 'local')) === 's3';
+}
+
+// A short-lived direct download link, so big files never pass through the website itself.
+export async function signedDownloadUrl(key: string, filename: string, inline: boolean) {
+  assertSafeKey(key);
+  const safe = filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '');
+  return getSignedUrl(
+    s3Client(),
+    new GetObjectCommand({ Bucket: bucket(), Key: key, ResponseContentDisposition: `${inline ? 'inline' : 'attachment'}; filename="${safe}"` }),
+    { expiresIn: 300 },
+  );
 }
