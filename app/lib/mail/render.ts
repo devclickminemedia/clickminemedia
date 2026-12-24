@@ -48,6 +48,6 @@ export function buildCampaignContent(body: string, name: string, email: string) 
 export function buildCampaignText(body: string, name: string, email: string) {
   const text = personalize(body, name);
   const unsub = unsubscribeUrl(email);
-  const footer = process.env.MAIL_FOOTER || 'Click Mine Media';
-  return { oneClick: oneClickUnsubscribeUrl(email), text: `${text.trim()}\n\n--\n${footer}\nUnsubscribe: ${unsub}` };
+  // Campaign mails end with the sender's own signature (written in the message) and one unsubscribe line.
+  return { oneClick: oneClickUnsubscribeUrl(email), text: `${text.trim()}\n\nUnsubscribe: ${unsub}` };
 }
